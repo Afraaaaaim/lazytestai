@@ -19,8 +19,17 @@ Do not proceed with any test execution until both have been successfully read an
  
 ## QA — How to Run Tests
  
-- Use `main.py` as the primary runner for Playwright-based webapp tests. It will open a browser, pass the Playwright `page` object into each test_* function in the `tests/` folder, and aggregate results into a summary report.
-- Execute every test case **directly** using `playwright-cli` commands. You are the test runner.
+### Two-Phase Architecture — Read This First
+
+**Phase 1 — Your job (LLM):**
+Read the Excel file, execute each test case using `playwright-cli` commands, write results back to Excel, and generate `tests/test_*.py` files. This is your entire scope.
+
+**Phase 2 — User/CI job:**
+The user runs `python main.py` independently. It picks up the generated `tests/test_*.py` files and executes them. You do not invoke `main.py`. You do not need to know how it works.
+
+**If the user reports a test file is broken:** Fix only the relevant `tests/test_*.py` file. `main.py` is generic infrastructure and is never your responsibility to modify.
+
+The handoff artifact between phases is the `tests/` folder. That is your primary output.
 - Do not install or require any tool not already available (`uv`, `pytest`, etc.). If a script demands them, ignore the script and proceed directly.
 - The only tools you need are: `playwright-cli` (already installed) and Python (only if reading/writing the Excel file).
 
@@ -85,6 +94,7 @@ Do not proceed with any test execution until both have been successfully read an
      - Perform the Test Steps against the real web application
      - Assert the behaviour against the Expected Response , allowing for �50% semantic variation for LLM/AI responses (do not require exact string matches)
      This is not a placeholder: it WILL be run and MUST drive the webapp end-to-end.
+     
   5. Write the result back to the same row before moving to the next test.
 
 ---
@@ -140,7 +150,6 @@ When a test is `Fail`, `Blocked`, or `Partial`, record all three of the followin
 # Playwright-cli Agent Guide
 
 ## How playwright-cli Works
-- Trust the user and simply start with playwright-cli commands, no need to confirm yourself. Checks might fail but the command wont. 
 - Every command runs against a live browser session
 - After each command, the browser state updates silently — no output means success
 - Use `snapshot` to see the current page state and get element refs
