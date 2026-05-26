@@ -15,7 +15,7 @@ import importlib.util
 from pathlib import Path
 from datetime import datetime
 
-from playwright.sync_api import sync_playwright, expect
+from playwright.sync_api import sync_playwright
 
 import constants
 
@@ -74,13 +74,7 @@ class TestRunner:
         print("\n" + "="*60)
         print("Checking Dependencies")
         print("="*60)
-        
-        # Check for uv
-        uv_check = os.system("which uv > /dev/null 2>&1") == 0
-        print(f"✓ uv" if uv_check else "✗ uv - MISSING")
-        if not uv_check:
-            print("ERROR: uv is required. Install from https://github.com/astral-sh/uv")
-            return False
+
         
         # Check for playwright
         try:
@@ -89,26 +83,7 @@ class TestRunner:
         except ImportError:
             print("✗ playwright - MISSING. Run: uv add playwright")
             return False
-        
-        # Check for jinja2 (for HTML reports)
-        try:
-            import jinja2
-            print("✓ jinja2")
-        except ImportError:
-            print("✗ jinja2 - MISSING. Run: uv add jinja2")
-            return False
-        
-        # Check for openpyxl (if test cases are Excel)
-        test_cases_path = Path(constants.TEST_CASES_FILE)
-        if test_cases_path.exists() and test_cases_path.suffix in [".xlsx", ".xls"]:
-            try:
-                import openpyxl
-                print("✓ openpyxl (for Excel test cases)")
-            except ImportError:
-                print("✗ openpyxl - MISSING. Run: uv add openpyxl")
-                return False
-        else:
-            print("ℹ openpyxl not required (no Excel test cases file)")
+    
         
         print("✓ All dependencies OK\n")
         return True

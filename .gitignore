@@ -1,0 +1,13 @@
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Playwright CLI artifacts
+.playwright-cli/
+
+# Virtual env (if present)
+.venv/
+
+# Output / reports / screenshots
+output/
+screenshots/
